@@ -17,7 +17,7 @@ The appliance uses two NICs for network segmentation:
 | Interface | Profile | IP Address | Purpose |
 |-----------|---------|------------|---------|
 | `enp1s0` (onboard) | Wired connection 1 | 10.8.12.181/24 | Management (SSH, Companion UI) |
-| `enx9c69d3004b8d` (USB) | Camera Network | 10.3.12.100/24 | Camera VLAN (Protect at 10.3.12.1) |
+| `enx9c69d3004b8d` (USB) | Camera Network | 10.3.12.101/24 | Camera VLAN (Protect at 10.3.12.1) |
 
 **Post-install network setup** (not automated in bootstrap):
 
@@ -31,7 +31,7 @@ sudo nmcli connection add \
   type ethernet \
   ifname enx9c69d3004b8d \
   ipv4.method manual \
-  ipv4.addresses 10.3.12.100/24 \
+  ipv4.addresses 10.3.12.101/24 \
   ipv4.never-default yes \
   ipv6.method disabled \
   connection.autoconnect yes
