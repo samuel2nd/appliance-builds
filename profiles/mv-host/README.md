@@ -8,7 +8,41 @@ Unattended Debian 13 installation for a camera multiviewer appliance.
 - **CPU:** Intel Core i5-6500T (Skylake, supports Quick Sync / VAAPI)
 - **RAM:** 8 GB
 - **Storage:** 256 GB SATA SSD (`/dev/sda`)
-- **Network:** Wired Ethernet (DHCP)
+- **Network:** Onboard NIC + USB Ethernet adapter (dual-homed)
+
+## Network Configuration
+
+The appliance uses two NICs for network segmentation:
+
+| Interface | Profile | IP Address | Purpose |
+|-----------|---------|------------|---------|
+| `enp1s0` (onboard) | Wired connection 1 | 10.8.12.181/24 | Management (SSH, Companion UI) |
+| `enx9c69d3004b8d` (USB) | Camera Network | 10.3.12.100/24 | Camera VLAN (Protect at 10.3.12.1) |
+
+**Post-install network setup** (not automated in bootstrap):
+
+```bash
+# Bind management profile to onboard NIC
+sudo nmcli connection modify "Wired connection 1" connection.interface-name enp1s0
+
+# Create camera network profile (static, never-default, no gateway)
+sudo nmcli connection add \
+  con-name "Camera Network" \
+  type ethernet \
+  ifname enx9c69d3004b8d \
+  ipv4.method manual \
+  ipv4.addresses 10.3.12.100/24 \
+  ipv4.never-default yes \
+  ipv6.method disabled \
+  connection.autoconnect yes
+
+# Disable WiFi if present
+sudo nmcli connection modify "LMG ENG" connection.autoconnect no
+
+# Activate both
+sudo nmcli connection up "Wired connection 1"
+sudo nmcli connection up "Camera Network"
+```
 
 ## What the Preseed Answers
 
